@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciclo Urbano | Sistema Municipal-Vecinal de Gestión de Residuos (HCI/UX)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter para máxima legibilidad y accesibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons para iconografía clara y consistente -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Paleta estricta 60-30-10
+                        smoke: '#F5F7F8',       // 60% Blanco humo / gris muy claro
+                        emeraldEco: {
+                            DEFAULT: '#10B981', // 30% Verde esmeralda principal
+                            dark: '#059669',
+                            light: '#D1FAE5',
+                            soft: '#ECFDF5'
+                        },
+                        navyInst: {
+                            DEFAULT: '#0F172A', // 10% Azul marino profundo
+                            accent: '#1E3A8A',
+                            light: '#EFF6FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Reglas de Accesibilidad y Diseño Inclusivo */
+        html {
+            font-size: 16px; /* Base mínima accesible */
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #F5F7F8;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Animación de onda de voz para funciones Humano-IA */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .voice-pulse {
+            animation: pulse-ring 1.5s infinite ease-in-out;
+        }
+        /* Transiciones suaves de vista */
+        .view-section {
+            transition: opacity 0.25s ease-in-out;
+        }
+        /* Scrollbar limpio */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F7F8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="bg-smoke text-navyInst min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR: Arquitectura de Información y Selector de Rol -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <!-- Identidad de Marca (Verde Esmeralda 30% + Azul Marino 10%) -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-emeraldEco flex items-center justify-center text-white shadow-sm">
+                            <i data-lucide="recycle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl font-extrabold tracking-tight text-navyInst">Ciclo<span class="text-emeraldEco-dark">Urbano</span></span>
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-navyInst-light text-navyInst-accent border border-blue-200">
+                                    HCI & UX System
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 font-medium">Gestión Municipal-Vecinal de Residuos Aprovechables</p>
+                        </div>
+                    </div>
+
+                    <!-- Indicador de Regla 60-30-10 -->
+                    <div class="flex lg:hidden items-center gap-1.5 bg-smoke px-2.5 py-1.5 rounded-lg border border-slate-200" title="Paleta 60% Blanco Humo, 30% Verde Esmeralda, 10% Azul Marino">
+                        <span class="w-3 h-3 rounded-full bg-smoke border border-slate-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emeraldEco"></span>
+                        <span class="w-3 h-3 rounded-full bg-navyInst"></span>
+                        <span class="text-[11px] font-semibold text-slate-600">60·30·10</span>
+                    </div>
+                </div>
+
+                <!-- Navegación por Segmento de Usuario (3 Pantallas) -->
+                <nav aria-label="Selector de perfil de usuario" class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-smoke p-1.5 rounded-2xl border border-slate-200">
+                    <button onclick="switchRole('vecinos')" id="tab-vecinos"
+                        class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl text-sm font-bold transition-all bg-emeraldEco text-white shadow-sm">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>1. Vecinos / Hogares</span>
+                    </button>
+
+                    <button onclick="switchRole('traslado')" id="tab-traslado"
+                        class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition-all">
+                        <i data-lucide="truck" class="w-4 h-4"></i>
+                        <span>2. Personal de Traslado</span>
+                    </button>
+
+                    <button onclick="switchRole('acopio')" id="tab-acopio"
+                        class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl text-sm font-semibold text-slate-700 hover:bg-white transition-all">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>3. Admin. de Acopio</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Banner Contextual de Principios HCI Aplicados en la Vista Activa -->
+        <div class="bg-navyInst text-white py-2 px-4 text-xs sm:text-sm">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emeraldEco text-navyInst font-bold text-xs">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Foco HCI
+                    </span>
+                    <span id="hci-principle-banner" class="font-medium text-slate-100">
+                        Diseño Inclusivo, Prevención de Duplicados (Heurística #5) y Traducción Cognitiva con IA.
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center gap-2 text-xs text-slate-300">
+                    <span>Paleta UI:</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-smoke inline-block"></span> 60% Base</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emeraldEco inline-block"></span> 30% Acción Eco</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block"></span> 10% Institucional</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- PANTALLA 1: VECINOS / RESIDENTES DE HOGARES                           -->
+        <!-- ===================================================================== -->
+        <section id="view-vecinos" class="view-section space-y-8">
+            <!-- Encabezado de Bienvenida Claro y Accesible -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emeraldEco-light text-emeraldEco-dark mb-2">
+                        Portal Ciudadano · Sector Residencial Miraflores Norte
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-navyInst tracking-tight">
+                        Hola, Familia Mendoza
+                    </h1>
+                    <p class="text-base text-slate-700 mt-1 max-w-2xl leading-relaxed">
+                        Programa el recojo de tus materiales reciclables en casa sin complicaciones. Usa el asistente por voz o traduce cualquier norma municipal a palabras sencillas.
+                    </p>
+                </div>
+                <div class="bg-emeraldEco-soft border border-emeraldEco/30 rounded-2xl p-4 flex items-center gap-4 shrink-0">
+                    <div class="w-12 h-12 rounded-xl bg-emeraldEco text-white flex items-center justify-center font-extrabold text-lg">
+                        42 kg
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emeraldEco-dark">Tu Aporte Vecinal</p>
+                        <p class="text-base font-bold text-navyInst">Reciclados este mes</p>
+                        <p class="text-xs text-slate-600">Próxima ruta en tu calle: Hoy 4:00 PM</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- COLUMNA IZQUIERDA (7 cols): PROGRAMAR RECOJO + PREVENCIÓN DE DUPLICADOS -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-navyInst flex items-center gap-2">
+                                    <i data-lucide="calendar-check" class="w-6 h-6 text-emeraldEco-dark"></i>
+                                    Programar Recojo a Domicilio
+                                </h2>
+                                <p class="text-sm text-slate-600 mt-1">Selecciona los materiales o díctanos tu pedido por voz.</p>
+                            </div>
+
+                            <!-- Botón de Entrada Oral para Vecinos que prefieren redactar hablando -->
+                            <button type="button" onclick="simularDictadoVecino()" id="btn-dictar-vecino"
+                                class="min-h-[48px] px-4 py-2.5 rounded-xl bg-navyInst text-white hover:bg-navyInst-accent font-semibold text-sm flex items-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="mic" class="w-5 h-5 text-emeraldEco"></i>
+                                <span>Dictar mi pedido por voz</span>
+                            </button>
+                        </div>
+
+                        <!-- Banner de Estado de Voz (Oculto por defecto) -->
+                        <div id="vecino-voice-feedback" class="hidden mb-6 p-4 rounded-xl bg-navyInst-light border border-blue-200 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-navyInst text-white flex items-center justify-center voice-pulse shrink-0">
+                                <i data-lucide="audio-waveform" class="w-5 h-5 text-emeraldEco"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-bold text-navyInst" id="vecino-voice-status">Escuchando tu pedido...</p>
+                                <p class="text-sm text-slate-700 italic" id="vecino-voice-transcript">"Tengo dos bolsas grandes de botellas de plástico y cajas de cartón aplastadas para hoy en la tarde."</p>
+                            </div>
+                        </div>
+
+                        <form id="form-recojo-vecino" onsubmit="programarRecojoVecino(event)" class="space-y-6">
+                            <!-- Selección Visual Grande (Tarjetas Táctiles > 48px) -->
+                            <div>
+                                <label class="block text-base font-bold text-navyInst mb-3">
+                                    1. ¿Qué materiales vas a entregar? (Toca para elegir)
+                                </label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="material" value="Cartón y Papel" class="peer sr-only" checked>
+                                        <div class="p-4 min-h-[64px] rounded-xl border-2 border-slate-200 bg-smoke peer-checked:border-emeraldEco peer-checked:bg-emeraldEco-soft flex items-center gap-3 transition-all">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-emeraldEco-dark shrink-0">
+                                                <i data-lucide="package" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-navyInst text-base">Cartón y Papel</p>
+                                                <p class="text-xs text-slate-600">Cajas limpias, cuadernos, periódicos</p>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="material" value="Plástico Limpio" class="peer sr-only">
+                                        <div class="p-4 min-h-[64px] rounded-xl border-2 border-slate-200 bg-smoke peer-checked:border-emeraldEco peer-checked:bg-emeraldEco-soft flex items-center gap-3 transition-all">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-emeraldEco-dark shrink-0">
+                                                <i data-lucide="milk" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-navyInst text-base">Botellas y Plástico</p>
+                                                <p class="text-xs text-slate-600">Envases enjuagados y aplastados</p>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="material" value="Vidrio" class="peer sr-only">
+                                        <div class="p-4 min-h-[64px] rounded-xl border-2 border-slate-200 bg-smoke peer-checked:border-emeraldEco peer-checked:bg-emeraldEco-soft flex items-center gap-3 transition-all">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-emeraldEco-dark shrink-0">
+                                                <i data-lucide="wine" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-navyInst text-base">Vidrio Sano</p>
+                                                <p class="text-xs text-slate-600">Frascos y botellas enteras</p>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="material" value="Metales y Latas" class="peer sr-only">
+                                        <div class="p-4 min-h-[64px] rounded-xl border-2 border-slate-200 bg-smoke peer-checked:border-emeraldEco peer-checked:bg-emeraldEco-soft flex items-center gap-3 transition-all">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-emeraldEco-dark shrink-0">
+                                                <i data-lucide="disc" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-navyInst text-base">Latas y Metales</p>
+                                                <p class="text-xs text-slate-600">Latas de conservas o bebidas</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Cantidad y Horario -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="vecino-cantidad" class="block text-base font-bold text-navyInst mb-2">
+                                        2. Cantidad aproximada
+                                    </label>
+                                    <select id="vecino-cantidad" class="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-navyInst font-medium text-base focus:border-emeraldEco focus:outline-none">
+                                        <option value="1 a 2 bolsas medianas">1 a 2 bolsas medianas (Ligero)</option>
+                                        <option value="3 a 4 bolsas / cajas">3 a 4 bolsas o cajas (Mediano)</option>
+                                        <option value="Más de 5 bolsas (Voluminoso)">Más de 5 bolsas (Voluminoso)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="vecino-horario" class="block text-base font-bold text-navyInst mb-2">
+                                        3. Horario de entrega
+                                    </label>
+                                    <select id="vecino-horario" class="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-navyInst font-medium text-base focus:border-emeraldEco focus:outline-none">
+                                        <option value="Hoy · Turno Tarde (4:00 PM - 6:00 PM)">Hoy · Tarde (4:00 PM - 6:00 PM)</option>
+                                        <option value="Mañana · Turno Mañana (9:00 AM - 11:00 AM)">Mañana · Mañana (9:00 AM - 11:00 AM)</option>
+                                        <option value="Mañana · Turno Tarde (4:00 PM - 6:00 PM)">Mañana · Tarde (4:00 PM - 6:00 PM)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nota Oral o Escrita Simple -->
+                            <div>
+                                <label for="vecino-nota" class="block text-base font-bold text-navyInst mb-2">
+                                    4. Indicaciones para el recolector (Opcional)
+                                </label>
+                                <input type="text" id="vecino-nota" value="Dejaré las bolsas junto a la reja verde del primer piso."
+                                    class="w-full min-h-[50px] px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-navyInst text-base focus:border-emeraldEco focus:outline-none"
+                                    placeholder="Ej. Tocar timbre 201 o dejar en portería">
+                            </div>
+
+                            <!-- Botón Principal con Prevención de Duplicados (Solución HCI) -->
+                            <div class="pt-2">
+                                <button type="submit" id="btn-submit-recojo"
+                                    class="w-full min-h-[56px] px-6 py-4 rounded-xl bg-emeraldEco hover:bg-emeraldEco-dark text-white font-extrabold text-lg shadow-md flex items-center justify-center gap-3 transition-all">
+                                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                                    <span id="btn-submit-text">Programar Recojo Ahora</span>
+                                </button>
+                                <p class="text-xs text-slate-500 text-center mt-2">
+                                    Recibirás un código de confirmación inmediato. El botón se bloqueará tras el envío para evitar pedidos duplicados.
+                                </p>
+                            </div>
+                        </form>
+
+                        <!-- Alerta de Confirmación Inmediata con Ticket (Solución a falta de feedback) -->
+                        <div id="vecino-confirmacion-box" class="hidden mt-6 p-5 rounded-2xl bg-emeraldEco-soft border-2 border-emeraldEco space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-emeraldEco text-white flex items-center justify-center shrink-0">
+                                        <i data-lucide="check" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-extrabold text-navyInst">¡Recojo Confirmado con Éxito!</h3>
+                                        <p class="text-sm text-slate-700">Tu solicitud ya está en la ruta del camión recolector.</p>
+                                    </div>
+                                </div>
+                                <span id="ticket-code" class="px-3 py-1 rounded-lg bg-navyInst text-white font-mono font-bold text-sm">
+                                    #CU-8492
+                                </span>
+                            </div>
+                            <div id="ticket-summary" class="text-sm text-navyInst bg-white p-3.5 rounded-xl border border-emeraldEco/30 font-medium">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="habilitarNuevoPedidoVecino()"
+                                    class="text-sm font-bold text-emeraldEco-dark hover:underline px-3 py-1.5">
+                                    + Programar otro recojo distinto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ZONA DE ACCIONES CRÍTICAS SEPARADA FÍSICAMENTE (Prevención de Errores HCI) -->
+                    <div class="bg-white rounded-2xl p-6 border-2 border-amber-200/80 shadow-sm mt-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 text-amber-800 font-bold text-sm uppercase tracking-wide">
+                                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                    <span>Zona de Gestión Crítica (Separada por Seguridad)</span>
+                                </div>
+                                <p class="text-sm text-slate-700 mt-1">
+                                    Si ya no puedes entregar tus residuos hoy, cancela tu turno aquí para liberar espacio en el camión.
+                                </p>
+                            </div>
+                            <button type="button" onclick="abrirModalCriticoVecino()"
+                                class="min-h-[48px] px-5 py-3 rounded-xl border-2 border-red-300 bg-red-50 hover:bg-red-100 text-red-800 font-bold text-sm shrink-0 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                <span>Cancelar Recojo Programado</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA (5 cols): MOTOR DE TRADUCCIÓN INTELIGENTE / GLOSARIO CIUDADANO (IA) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm h-full flex flex-col">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-11 h-11 rounded-xl bg-navyInst text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="languages" class="w-6 h-6 text-emeraldEco"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-navyInst-accent">Función Humano - IA</span>
+                                <h2 class="text-xl font-extrabold text-navyInst">Traductor Ciudadano de Normas</h2>
+                            </div>
+                        </div>
+
+                        <p class="text-base text-slate-700 leading-relaxed mb-5">
+                            ¿Los reglamentos municipales usan palabras difíciles o técnicas? Elige una frase o escribe cualquier término y nuestra IA lo explicará en <strong>lenguaje claro y cotidiano</strong>.
+                        </p>
+
+                        <!-- Botones Rápidos de Términos Técnicos Frecuentes -->
+                        <div class="mb-4">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Prueba traducir estas normas:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="traducirTerminoIA('pet')"
+                                    class="min-h-[40px] px-3 py-2 rounded-lg bg-smoke hover:bg-emeraldEco-soft border border-slate-200 hover:border-emeraldEco text-xs sm:text-sm font-semibold text-navyInst transition-all text-left">
+                                    "Residuos inorgánicos valorizables PET-1"
+                                </button>
+                                <button type="button" onclick="traducirTerminoIA('segregacion')"
+                                    class="min-h-[40px] px-3 py-2 rounded-lg bg-smoke hover:bg-emeraldEco-soft border border-slate-200 hover:border-emeraldEco text-xs sm:text-sm font-semibold text-navyInst transition-all text-left">
+                                    "Segregación en fuente libre de lixiviados"
+                                </button>
+                                <button type="button" onclick="traducirTerminoIA('rechazo')"
+                                    class="min-h-[40px] px-3 py-2 rounded-lg bg-smoke hover:bg-emeraldEco-soft border border-slate-200 hover:border-emeraldEco text-xs sm:text-sm font-semibold text-navyInst transition-all text-left">
+                                    "Material celulósico contaminado con grasa"
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Input Personalizado + Lectura en Voz Alta -->
+                        <div class="space-y-3 mb-5">
+                            <label for="input-termino-tecnico" class="block text-sm font-bold text-navyInst">
+                                O pega aquí cualquier texto del reglamento:
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="input-termino-tecnico"
+                                    value="Residuos inorgánicos valorizables PET-1"
+                                    class="flex-1 min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-base text-navyInst focus:border-navyInst focus:outline-none">
+                                <button type="button" onclick="traducirTextoLibreIA()"
+                                    class="min-h-[48px] px-4 py-2.5 rounded-xl bg-navyInst hover:bg-navyInst-accent text-white font-bold text-sm shrink-0 transition-all">
+                                    Traducir
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Resultado de Traducción Inteligente (Alta Legibilidad, Fuente >= 16px) -->
+                        <div id="resultado-traduccion-ia" class="flex-1 bg-emeraldEco-soft border-2 border-emeraldEco/40 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emeraldEco text-white text-xs font-bold">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Explicación Simple
+                                    </span>
+                                    <button type="button" onclick="leerExplicacionVoz()"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-navyInst hover:bg-smoke text-xs font-bold shadow-sm">
+                                        <i data-lucide="volume-2" class="w-4 h-4 text-emeraldEco-dark"></i> Escuchar explicación
+                                    </button>
+                                </div>
+
+                                <h3 id="ia-titulo-simple" class="text-lg font-extrabold text-navyInst">
+                                    Significa: Botellas de plástico transparente (agua o gaseosa)
+                                </h3>
+
+                                <p id="ia-cuerpo-simple" class="text-base text-slate-800 leading-relaxed">
+                                    Son las botellas de plástico duro y transparente que tienen el número 1 dentro del triángulo en la base.
+                                </p>
+
+                                <div class="bg-white rounded-xl p-3.5 border border-emeraldEco/30 space-y-1.5">
+                                    <p class="text-sm font-bold text-emeraldEco-dark flex items-center gap-1.5">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i> ¿Cómo entregarlo bien?
+                                    </p>
+                                    <p id="ia-accion-practica" class="text-sm text-slate-700 font-medium">
+                                        Vacía todo el líquido, enjuágala con un chorrito de agua, aplástala con el pie y ponle su tapa.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <p id="voice-read-indicator" class="hidden text-xs font-bold text-navyInst-accent flex items-center gap-1.5">
+                                <i data-lucide="volume-2" class="w-4 h-4 animate-bounce"></i> Reproduciendo audio claro para el vecino...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PANTALLA 2: PERSONAL DE TRASLADO DE RESIDUOS APROVECHABLES            -->
+        <!-- ===================================================================== -->
+        <section id="view-traslado" class="view-section hidden space-y-8">
+            <!-- Panel Superior de Estado de Unidad y Capacidad en Tiempo Real -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-navyInst text-white">
+                                Unidad #02 · Placa EAA-419
+                            </span>
+                            <span id="unidad-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emeraldEco-light text-emeraldEco-dark">
+                                ● En Ruta Operativa
+                            </span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-navyInst">
+                            Ruta Inteligente · Turno Tarde
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600">
+                            Conductor: <strong>Carlos Quispe</strong> · Orden calculado automáticamente según carga estimada y proximidad.
+                        </p>
+                    </div>
+
+                    <!-- Indicador de Carga del Camión (Algoritmo de Capacidad) -->
+                    <div class="bg-smoke border border-slate-200 rounded-2xl p-4 sm:p-5 min-w-[280px] sm:min-w-[340px]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Carga Actual en Tolva</span>
+                            <span id="truck-load-text" class="text-base font-extrabold text-navyInst">815 / 1,200 kg (68%)</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="truck-load-bar" class="h-full bg-emeraldEco rounded-full transition-all duration-500" style="width: 68%"></div>
+                        </div>
+                        <div class="flex items-center justify-between mt-2 text-xs text-slate-600 font-medium">
+                            <span>Capacidad libre: <strong id="truck-free-kg" class="text-emeraldEco-dark">385 kg</strong></span>
+                            <span>4 paradas pendientes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- COLUMNA IZQUIERDA (6 cols): REGISTRO POR VOZ CON RECONOCIMIENTO DE PALABRAS CLAVE (IA) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-emeraldEco text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="mic" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-emeraldEco-dark">Función Humano - IA (Manos Libres)</span>
+                                <h2 class="text-xl font-extrabold text-navyInst">Registro Rápido por Voz</h2>
+                            </div>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-700 mb-5">
+                            Evita escribir en movimiento. Presiona el botón o prueba un comando de voz; la IA detecta <strong>dirección, material, peso y calidad</strong> automáticamente.
+                        </p>
+
+                        <!-- Botón Grande Táctil de Micrófono -->
+                        <button type="button" onclick="activarVozTransportista()" id="btn-voz-transportista"
+                            class="w-full min-h-[64px] px-6 py-4 rounded-2xl bg-navyInst hover:bg-navyInst-accent text-white font-extrabold text-base sm:text-lg shadow-md flex items-center justify-center gap-3 transition-all mb-4">
+                            <span class="w-10 h-10 rounded-full bg-emeraldEco text-navyInst flex items-center justify-center">
+                                <i data-lucide="mic" class="w-5 h-5"></i>
+                            </span>
+                            <span id="label-voz-transportista">Presionar para Dictar Recojo</span>
+                        </button>
+
+                        <!-- Chips de Ejemplos de Comandos de Voz en Vivo -->
+                        <div class="mb-5">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Simular frases de voz reales:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="procesarComandoVozTransportista('35 kilos de cartón limpio en Jirón Los Pinos 420')"
+                                    class="px-3 py-2 rounded-lg bg-smoke hover:bg-emeraldEco-soft border border-slate-200 text-xs font-semibold text-navyInst transition-all">
+                                    🎙️ "35 kilos de cartón limpio en Jirón Los Pinos 420"
+                                </button>
+                                <button type="button" onclick="procesarComandoVozTransportista('22 kilos de plástico PET bien segregado en Avenida Pardo 810')"
+                                    class="px-3 py-2 rounded-lg bg-smoke hover:bg-emeraldEco-soft border border-slate-200 text-xs font-semibold text-navyInst transition-all">
+                                    🎙️ "22 kilos de plástico PET en Av. Pardo 810"
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Transcripción y Palabras Clave Detectadas -->
+                        <div id="ia-voice-parser-box" class="hidden mb-5 p-4 rounded-xl bg-emeraldEco-soft border border-emeraldEco/40 space-y-2">
+                            <p class="text-xs font-bold text-emeraldEco-dark uppercase flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> IA: Palabras Clave Extraídas del Audio
+                            </p>
+                            <p id="ia-voice-raw" class="text-sm italic text-navyInst font-medium"></p>
+                            <div id="ia-voice-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+                        </div>
+
+                        <!-- Formulario Autocompletado por Voz -->
+                        <form onsubmit="guardarRecojoTransportista(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-navyInst mb-1.5">Punto / Dirección Detectada</label>
+                                <input type="text" id="tr-direccion" required placeholder="Ej. Jirón Los Pinos 420"
+                                    class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-smoke font-semibold text-navyInst focus:bg-white focus:border-emeraldEco focus:outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-navyInst mb-1.5">Material Aprovechable</label>
+                                    <select id="tr-material" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-smoke font-semibold text-navyInst focus:bg-white focus:border-emeraldEco focus:outline-none">
+                                        <option value="Cartón y Papel">Cartón y Papel</option>
+                                        <option value="Plástico PET">Plástico PET</option>
+                                        <option value="Vidrio">Vidrio</option>
+                                        <option value="Metales">Metales</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-bold text-navyInst mb-1.5">Peso Estimado (kg)</label>
+                                    <input type="number" id="tr-peso" required min="1" max="500" placeholder="Ej. 35"
+                                        class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-smoke font-semibold text-navyInst focus:bg-white focus:border-emeraldEco focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-navyInst mb-1.5">Estado de Segregación</label>
+                                <select id="tr-estado" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-smoke font-semibold text-navyInst focus:bg-white focus:border-emeraldEco focus:outline-none">
+                                    <option value="Limpio y bien segregado">✅ Limpio y bien segregado</option>
+                                    <option value="Parcialmente mezclado">⚠️ Parcialmente mezclado</option>
+                                    <option value="Con humedad leve">💧 Con humedad leve</option>
+                                </select>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full min-h-[52px] px-6 py-3 rounded-xl bg-emeraldEco hover:bg-emeraldEco-dark text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition-all">
+                                <i data-lucide="save" class="w-5 h-5"></i>
+                                <span>Confirmar Carga y Actualizar Ruta</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA (6 cols): ORDEN AUTOMÁTICO DE PARADAS + CONTINGENCIA AVERÍA MECÁNICA -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-navyInst flex items-center gap-2">
+                                    <i data-lucide="route" class="w-6 h-6 text-emeraldEco-dark"></i>
+                                    Orden Óptimo de Paradas (IA Carga)
+                                </h2>
+                                <p class="text-sm text-slate-600">Priorizado por volumen estimado para optimizar combustible y capacidad.</p>
+                            </div>
+                            <button type="button" onclick="recalcularOrdenPorCarga()"
+                                class="min-h-[42px] px-3.5 py-2 rounded-xl bg-smoke hover:bg-slate-200 text-navyInst font-bold text-xs flex items-center gap-1.5 border border-slate-300">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Recalcular Carga
+                            </button>
+                        </div>
+
+                        <!-- Lista Dinámica de Paradas -->
+                        <div id="lista-paradas-ruta" class="space-y-3">
+                            <!-- Se renderiza con JS -->
+                        </div>
+                    </div>
+
+                    <!-- PROTOCOLO DE EMERGENCIA: AVERÍA MECÁNICA Y REASIGNACIÓN AUTOMÁTICA -->
+                    <div class="bg-white rounded-2xl p-6 border-2 border-red-200 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-base font-extrabold text-red-900 flex items-center gap-2">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>
+                                    Protocolo de Contingencia en Vía
+                                </h3>
+                                <p class="text-sm text-slate-700 mt-1">
+                                    ¿Sufres una falla mecánica o pinchazo? El sistema reasignará automáticamente tus paradas pendientes a los camiones cercanos.
+                                </p>
+                            </div>
+                            <button type="button" onclick="activarProtocoloAveria()" id="btn-averia-mecanica"
+                                class="min-h-[50px] px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shrink-0 shadow-sm flex items-center justify-center gap-2 transition-all">
+                                <i data-lucide="wrench" class="w-4 h-4"></i>
+                                <span>Reportar Avería Mecánica</span>
+                            </button>
+                        </div>
+
+                        <!-- Panel de Reasignación Automática Ejecutada (Oculto hasta activarse) -->
+                        <div id="panel-reasignacion-averia" class="hidden mt-5 p-4 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-3">
+                            <div class="flex items-center gap-2 text-amber-900 font-extrabold text-base">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-emeraldEco-dark"></i>
+                                <span>Reasignación Automática Completada en 1.4 seg</span>
+                            </div>
+                            <p class="text-sm text-slate-800">
+                                Las paradas pendientes de la <strong>Unidad #02</strong> han sido transferidas sin pérdida de atención:
+                            </p>
+                            <ul class="space-y-2 text-sm">
+                                <li class="p-2.5 rounded-lg bg-white border border-amber-200 flex items-center justify-between">
+                                    <span><strong>Paradas #2 y #3 (95 kg)</strong> → Transferidas a <strong>Unidad #04</strong> (a 1.2 km)</span>
+                                    <span class="px-2 py-0.5 rounded bg-emeraldEco-light text-emeraldEco-dark font-bold text-xs">Aceptado</span>
+                                </li>
+                                <li class="p-2.5 rounded-lg bg-white border border-amber-200 flex items-center justify-between">
+                                    <span><strong>Parada #4 (60 kg)</strong> → Transferida a <strong>Unidad #07</strong> (a 1.8 km)</span>
+                                    <span class="px-2 py-0.5 rounded bg-emeraldEco-light text-emeraldEco-dark font-bold text-xs">Aceptado</span>
+                                </li>
+                            </ul>
+                            <p class="text-xs text-slate-600 font-medium">
+                                ✓ Se envió notificación automática a los 3 hogares afectados con el nuevo horario estimado (+15 min).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PANTALLA 3: ADMINISTRADORES DE PUNTOS DE ACOPIO                       -->
+        <!-- ===================================================================== -->
+        <section id="view-acopio" class="view-section hidden space-y-8">
+            <!-- Encabezado Institucional y KPIs Centralizados -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-navyInst text-white mb-2">
+                        Centro de Control Distrital · Información Centralizada
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-navyInst">
+                        Gestión de Centros de Acopio y Puntos Vecinales
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Monitoreo unificado en tiempo real para toma de decisiones y rendición de cuentas municipal.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="generarReporteRapidoIA('mensual')"
+                        class="min-h-[48px] px-5 py-3 rounded-xl bg-emeraldEco hover:bg-emeraldEco-dark text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Emitir Reporte Oficial IA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tarjetas KPI Centralizadas (Reemplaza hojas dispersas) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acopio Total (Mes)</span>
+                        <span class="w-8 h-8 rounded-lg bg-emeraldEco-soft text-emeraldEco-dark flex items-center justify-center">
+                            <i data-lucide="scale" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-navyInst">18.4 Ton</p>
+                    <p class="text-xs font-semibold text-emeraldEco-dark mt-1">▲ +14.2% vs. mes anterior</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Puntos Activos</span>
+                        <span class="w-8 h-8 rounded-lg bg-navyInst-light text-navyInst-accent flex items-center justify-center">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-navyInst">12 / 12</p>
+                    <p class="text-xs font-semibold text-slate-600 mt-1">1 punto en alerta de capacidad (88%)</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pureza de Segregación</span>
+                        <span class="w-8 h-8 rounded-lg bg-emeraldEco-soft text-emeraldEco-dark flex items-center justify-center">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-navyInst">91.5%</p>
+                    <p class="text-xs font-semibold text-emeraldEco-dark mt-1">Meta municipal: 85.0% superada</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Hogares Participantes</span>
+                        <span class="w-8 h-8 rounded-lg bg-navyInst-light text-navyInst-accent flex items-center justify-center">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p class="text-3xl font-extrabold text-navyInst">1,480</p>
+                    <p class="text-xs font-semibold text-slate-600 mt-1">342 recojos completados esta semana</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- COLUMNA IZQUIERDA (7 cols): ESTADO UNIFICADO DE PUNTOS DE ACOPIO -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-navyInst">Estado en Vivo de Puntos Vecinales</h2>
+                                <p class="text-sm text-slate-600">Consolidado automático desde unidades de traslado y balanzas digitales.</p>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500 bg-smoke px-3 py-1.5 rounded-lg border border-slate-200">
+                                Actualizado hace 2 min
+                            </span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Punto 1 -->
+                            <div class="p-4 rounded-xl bg-smoke border border-slate-200 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-navyInst text-base">Centro de Acopio Central · Parque Reducto</h3>
+                                        <p class="text-xs text-slate-600">Cartón: 2,450 kg · Plástico PET: 1,820 kg · Vidrio: 940 kg</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                        ⚠️ 88% Capacidad (Programar Retiro)
+                                    </span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-amber-500 rounded-full" style="width: 88%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Punto 2 -->
+                            <div class="p-4 rounded-xl bg-smoke border border-slate-200 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-navyInst text-base">Punto Vecinal Sector Norte · Ovalo Gutiérrez</h3>
+                                        <p class="text-xs text-slate-600">Cartón: 1,120 kg · Plástico PET: 980 kg · Metales: 410 kg</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emeraldEco-light text-emeraldEco-dark">
+                                        ✓ 54% Capacidad Óptima
+                                    </span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emeraldEco rounded-full" style="width: 54%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Punto 3 -->
+                            <div class="p-4 rounded-xl bg-smoke border border-slate-200 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-navyInst text-base">Punto Vecinal Sector Sur · Malecón Cisneros</h3>
+                                        <p class="text-xs text-slate-600">Cartón: 890 kg · Plástico PET: 760 kg · Vidrio: 620 kg</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emeraldEco-light text-emeraldEco-dark">
+                                        ✓ 42% Capacidad Óptima
+                                    </span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emeraldEco rounded-full" style="width: 42%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Punto 4 -->
+                            <div class="p-4 rounded-xl bg-smoke border border-slate-200 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-navyInst text-base">Eco-Estación Municipal · Av. Benavides</h3>
+                                        <p class="text-xs text-slate-600">Cartón: 1,540 kg · Plástico PET: 1,210 kg · Metales: 530 kg</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emeraldEco-light text-emeraldEco-dark">
+                                        ✓ 67% Capacidad Óptima
+                                    </span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emeraldEco rounded-full" style="width: 67%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA (5 cols): ASISTENTE CHATBOT IA PARA RESÚMENES Y REPORTES -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[620px] overflow-hidden">
+                        <!-- Header del Chatbot -->
+                        <div class="bg-navyInst text-white p-4 sm:p-5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emeraldEco text-navyInst flex items-center justify-center font-extrabold">
+                                    <i data-lucide="bot" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-extrabold text-base flex items-center gap-2">
+                                        CicloBot Gestión IA
+                                        <span class="w-2 h-2 rounded-full bg-emeraldEco"></span>
+                                    </h2>
+                                    <p class="text-xs text-slate-300">Asistente de Reportes y Rendición de Cuentas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prompts Rápidos -->
+                        <div class="p-3 bg-smoke border-b border-slate-200 flex flex-wrap gap-1.5">
+                            <button type="button" onclick="generarReporteRapidoIA('semanal')"
+                                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emeraldEco-soft border border-slate-200 text-xs font-bold text-navyInst transition-all">
+                                📊 Resumen ejecutivo semanal
+                            </button>
+                            <button type="button" onclick="generarReporteRapidoIA('mensual')"
+                                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emeraldEco-soft border border-slate-200 text-xs font-bold text-navyInst transition-all">
+                                🏛️ Reporte Municipal (OEFA/MINAM)
+                            </button>
+                            <button type="button" onclick="generarReporteRapidoIA('alertas')"
+                                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emeraldEco-soft border border-slate-200 text-xs font-bold text-navyInst transition-all">
+                                ⚠️ Puntos críticos hoy
+                            </button>
+                        </div>
+
+                        <!-- Área de Mensajes del Chat -->
+                        <div id="chatbot-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-smoke/50">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-navyInst text-emeraldEco flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="bot" class="w-4 h-4"></i>
+                                </div>
+                                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 text-sm text-navyInst shadow-sm space-y-2">
+                                    <p>Hola, Administrador. He consolidado automáticamente los datos de los <strong>12 puntos vecinales</strong> y las <strong>7 unidades de traslado</strong>.</p>
+                                    <p class="text-slate-600">¿Qué reporte oficial o resumen operativo deseas generar hoy?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input del Chat -->
+                        <form onsubmit="enviarConsultaChatbot(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                            <input type="text" id="chatbot-input" placeholder="Ej. Redacta reporte de cartón y plástico..."
+                                class="flex-1 min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-navyInst focus:border-navyInst focus:outline-none">
+                            <button type="submit"
+                                class="min-h-[46px] px-4 py-2 rounded-xl bg-navyInst hover:bg-navyInst-accent text-white font-bold text-sm flex items-center justify-center">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL (POP-UP) DE CONFIRMACIÓN CRÍTICA PARA VECINOS (HCI HEURÍSTICA)  -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirmacion-critica" class="hidden fixed inset-0 z-50 bg-navyInst/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 border border-slate-200 shadow-2xl space-y-5" role="dialog" aria-modal="true" aria-labelledby="modal-critico-titulo">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-octagon" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h3 id="modal-critico-titulo" class="text-xl font-extrabold text-navyInst">¿Confirmas cancelar tu recojo?</h3>
+                    <p class="text-xs font-bold uppercase tracking-wider text-red-700">Acción irreversible en la ruta de hoy</p>
+                </div>
+            </div>
+
+            <p class="text-base text-slate-700 leading-relaxed">
+                Si cancelas ahora, el camión recolector <strong>no pasará por tu domicilio hoy</strong> y tendrás que programar un nuevo turno para otro día.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button type="button" onclick="cerrarModalCriticoVecino()"
+                    class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-smoke hover:bg-slate-200 text-navyInst font-bold text-sm border border-slate-300">
+                    No, mantener mi recojo
+                </button>
+                <button type="button" onclick="ejecutarCancelacionVecino()"
+                    class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm">
+                    Sí, cancelar recojo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE VISTA PREVIA Y DESCARGA DE REPORTE OFICIAL (ADMINISTRADOR)   -->
+    <!-- ===================================================================== -->
+    <div id="modal-reporte-oficial" class="hidden fixed inset-0 z-50 bg-navyInst/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 border border-slate-200 shadow-2xl space-y-5 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emeraldEco text-white flex items-center justify-center">
+                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-navyInst">Reporte Oficial Listo para Rendición de Cuentas</h3>
+                        <p class="text-xs text-slate-500">Generado y verificado por CicloBot IA · Formato Institucional</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalReporte()" class="p-2 rounded-lg hover:bg-smoke text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="contenido-reporte-modal" class="flex-1 overflow-y-auto bg-smoke p-5 rounded-xl border border-slate-200 font-mono text-xs sm:text-sm text-navyInst whitespace-pre-line leading-relaxed">
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
+                <button type="button" onclick="copiarReporteAlPortapapeles()"
+                    class="min-h-[46px] px-4 py-2.5 rounded-xl bg-smoke hover:bg-slate-200 text-navyInst font-bold text-sm border border-slate-300 flex items-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar Texto</span>
+                </button>
+                <button type="button" onclick="descargarReporteTXT()"
+                    class="min-h-[46px] px-5 py-2.5 rounded-xl bg-emeraldEco hover:bg-emeraldEco-dark text-white font-bold text-sm shadow-sm flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Descargar Reporte (.TXT)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN NO INTRUSIVA (Retroalimentación HCI) -->
+    <div id="toast-notification" class="hidden fixed bottom-5 right-5 z-50 bg-navyInst text-white px-5 py-3.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-md">
+        <i data-lucide="info" class="w-5 h-5 text-emeraldEco shrink-0"></i>
+        <p id="toast-message" class="text-sm font-semibold"></p>
+    </div>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p class="font-semibold text-navyInst">Ciclo Urbano · Iniciativa Municipal-Vecinal de Economía Circular</p>
+            <p>Prototipo Interactivo diseñado bajo principios de <strong>HCI for UX Design</strong> (Accesibilidad, Prevención de Errores e Interacción Humano-IA).</p>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // =========================================================================
+        // 1. NAVEGACIÓN ENTRE ROLES Y ARQUITECTURA DE INFORMACIÓN
+        // =========================================================================
+        const hciBanners = {
+            vecinos: "Diseño Inclusivo (tipografía >=16px), Prevención de Duplicados (bloqueo tras envío) y Traducción Cognitiva con IA.",
+            traslado: "Interacción Manos Libres por Voz (IA), Carga Cognitiva Reducida y Reasignación Automática ante Averías.",
+            acopio: "Visibilidad del Estado del Sistema en Tiempo Real, Centralización de Datos y Síntesis Ejecutiva con Chatbot IA."
+        };
+
+        function switchRole(role) {
+            // Ocultar todas las vistas
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            // Mostrar la vista seleccionada
+            document.getElementById(`view-${role}`).classList.remove('hidden');
+
+            // Actualizar estilos de pestañas
+            document.querySelectorAll('.role-tab').forEach(tab => {
+                tab.classList.remove('bg-emeraldEco', 'text-white', 'shadow-sm', 'font-bold');
+                tab.classList.add('text-slate-700', 'hover:bg-white', 'font-semibold');
+            });
+
+            const activeTab = document.getElementById(`tab-${role}`);
+            activeTab.classList.remove('text-slate-700', 'hover:bg-white', 'font-semibold');
+            activeTab.classList.add('bg-emeraldEco', 'text-white', 'shadow-sm', 'font-bold');
+
+            // Actualizar banner pedagógico HCI
+            document.getElementById('hci-principle-banner').textContent = hciBanners[role];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3800);
+        }
+
+        // =========================================================================
+        // 2. LÓGICA PANTALLA 1: VECINOS / RESIDENTES DE HOGARES
+        // =========================================================================
+        const diccionarioIA = {
+            pet: {
+                titulo: "Significa: Botellas de plástico transparente (agua o gaseosa)",
+                cuerpo: "Son las botellas de plástico duro y transparente que tienen el número 1 dentro del triángulo en la base.",
+                accion: "Vacía todo el líquido, enjuágala con un chorrito de agua, aplástala con el pie y ponle su tapa."
+            },
+            segregacion: {
+                titulo: "Significa: Separar en casa sin restos de comida ni líquidos",
+                cuerpo: "Consiste en guardar los materiales reciclables limpios y secos en una bolsa aparte de la basura orgánica (cáscaras o sobras).",
+                accion: "Asegúrate de que los envases no goteen líquidos ni tengan restos de comida para no malograr el cartón."
+            },
+            rechazo: {
+                titulo: "Significa: Cajas de pizza o papeles manchados con aceite",
+                cuerpo: "El cartón y el papel que tienen manchas de grasa, aceite o comida ya no se pueden reciclar porque contaminan la pulpa.",
+                accion: "Corta la tapa limpia de la caja de pizza para reciclarla, y bota la base manchada en la basura común."
+            }
+        };
+
+        function traducirTerminoIA(key) {
+            const data = diccionarioIA[key];
+            if (!data) return;
+            const inputMap = {
+                pet: "Residuos inorgánicos valorizables PET-1",
+                segregacion: "Segregación en fuente libre de lixiviados",
+                rechazo: "Material celulósico contaminado con grasa"
+            };
+            document.getElementById('input-termino-tecnico').value = inputMap[key];
+            renderTraduccionIA(data.titulo, data.cuerpo, data.accion);
+        }
+
+        function traducirTextoLibreIA() {
+            const texto = document.getElementById('input-termino-tecnico').value.toLowerCase();
+            if (texto.includes('pet') || texto.includes('plástico') || texto.includes('polietileno')) {
+                traducirTerminoIA('pet');
+            } else if (texto.includes('lixiviado') || texto.includes('fuente') || texto.includes('segreg')) {
+                traducirTerminoIA('segregacion');
+            } else if (texto.includes('grasa') || texto.includes('celulósico') || texto.includes('cartón')) {
+                traducirTerminoIA('rechazo');
+            } else {
+                renderTraduccionIA(
+                    "Significa: Material limpio separado listo para reciclaje",
+                    `La norma "${document.getElementById('input-termino-tecnico').value}" indica que debes entregar el material seco, vacío y separado de los residuos de cocina.`,
+                    "Colócalo en una bolsa limpia o caja amarrada antes del paso del camión recolector."
+                );
+            }
+        }
+
+        function renderTraduccionIA(titulo, cuerpo, accion) {
+            document.getElementById('ia-titulo-simple').textContent = titulo;
+            document.getElementById('ia-cuerpo-simple').textContent = cuerpo;
+            document.getElementById('ia-accion-practica').textContent = accion;
+            showToast("IA: Reglamento traducido a lenguaje ciudadano claro.");
+        }
+
+        function leerExplicacionVoz() {
+            const indicator = document.getElementById('voice-read-indicator');
+            indicator.classList.remove('hidden');
+            // Síntesis de voz real del navegador si está disponible
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const texto = `${document.getElementById('ia-titulo-simple').textContent}. ${document.getElementById('ia-cuerpo-simple').textContent}. ${document.getElementById('ia-accion-practica').textContent}`;
+                const utterance = new SpeechSynthesisUtterance(texto);
+                utterance.lang = 'es-ES';
+                utterance.onend = () => indicator.classList.add('hidden');
+                window.speechSynthesis.speak(utterance);
+            } else {
+                setTimeout(() => indicator.classList.add('hidden'), 3500);
+            }
+        }
+
+        function simularDictadoVecino() {
+            const box = document.getElementById('vecino-voice-feedback');
+            const status = document.getElementById('vecino-voice-status');
+            box.classList.remove('hidden');
+            status.textContent = "Escuchando tu voz...";
+
+            setTimeout(() => {
+                status.textContent = "✓ Pedido oral entendido y completado:";
+                // Marcar checkboxes automáticamente
+                document.querySelectorAll('input[name="material"]').forEach(cb => {
+                    cb.checked = (cb.value === "Cartón y Papel" || cb.value === "Plástico Limpio");
+                });
+                document.getElementById('vecino-cantidad').value = "3 a 4 bolsas / cajas";
+                document.getElementById('vecino-horario').value = "Hoy · Turno Tarde (4:00 PM - 6:00 PM)";
+                document.getElementById('vecino-nota').value = "Dictado por voz: Dos bolsas grandes de botellas y cajas aplastadas.";
+                showToast("Formulario completado con tu dictado por voz.");
+            }, 1200);
+        }
+
+        function programarRecojoVecino(e) {
+            e.preventDefault();
+            const seleccionados = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(el => el.value);
+            if (seleccionados.length === 0) {
+                showToast("Por favor selecciona al menos un material para recoger.");
+                return;
+            }
+
+            const cantidad = document.getElementById('vecino-cantidad').value;
+            const horario = document.getElementById('vecino-horario').value;
+            const ticket = `#CU-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            // Prevención de duplicados: deshabilitar botón tras envío exitoso
+            const btn = document.getElementById('btn-submit-recojo');
+            btn.disabled = true;
+            btn.classList.remove('bg-emeraldEco', 'hover:bg-emeraldEco-dark');
+            btn.classList.add('bg-slate-400', 'cursor-not-allowed');
+            document.getElementById('btn-submit-text').textContent = "Solicitud Enviada ✓ (Bloqueado para evitar duplicados)";
+
+            // Mostrar alerta de confirmación con ticket
+            document.getElementById('ticket-code').textContent = ticket;
+            document.getElementById('ticket-summary').innerHTML = `
+                <strong>Materiales:</strong> ${seleccionados.join(', ')}<br>
+                <strong>Volumen:</strong> ${cantidad} · <strong>Turno:</strong> ${horario}
+            `;
+            document.getElementById('vecino-confirmacion-box').classList.remove('hidden');
+            showToast(`Recojo programado con éxito. Código ${ticket}`);
+        }
+
+        function habilitarNuevoPedidoVecino() {
+            const btn = document.getElementById('btn-submit-recojo');
+            btn.disabled = false;
+            btn.classList.add('bg-emeraldEco', 'hover:bg-emeraldEco-dark');
+            btn.classList.remove('bg-slate-400', 'cursor-not-allowed');
+            document.getElementById('btn-submit-text').textContent = "Programar Recojo Ahora";
+            document.getElementById('vecino-confirmacion-box').classList.add('hidden');
+        }
+
+        // Modal de Confirmación Crítica (Separación de acciones peligrosas)
+        function abrirModalCriticoVecino() {
+            document.getElementById('modal-confirmacion-critica').classList.remove('hidden');
+        }
+
+        function cerrarModalCriticoVecino() {
+            document.getElementById('modal-confirmacion-critica').classList.add('hidden');
+        }
+
+        function ejecutarCancelacionVecino() {
+            cerrarModalCriticoVecino();
+            habilitarNuevoPedidoVecino();
+            showToast("El recojo programado ha sido cancelado y la ruta fue actualizada.");
+        }
+
+        // =========================================================================
+        // 3. LÓGICA PANTALLA 2: PERSONAL DE TRASLADO DE RESIDUOS
+        // =========================================================================
+        let cargaActualKg = 815;
+        const capacidadMaximaKg = 1200;
+
+        let paradasRuta = [
+            { id: 1, direccion: "Av. Larco 1150 (Condominio Los Álamos)", material: "Cartón y Plástico", peso: 110, prioridad: "Alta Carga", estado: "En curso" },
+            { id: 2, direccion: "Jirón Los Pinos 420", material: "Cartón y Papel", peso: 55, prioridad: "Optimizada", estado: "Pendiente" },
+            { id: 3, direccion: "Calle Bolívar 285", material: "Vidrio y Metales", peso: 40, prioridad: "Optimizada", estado: "Pendiente" },
+            { id: 4, direccion: "Av. Pardo 810", material: "Plástico PET", peso: 60, prioridad: "Optimizada", estado: "Pendiente" }
+        ];
+
+        function renderParadasRuta() {
+            const contenedor = document.getElementById('lista-paradas-ruta');
+            contenedor.innerHTML = paradasRuta.map((p, idx) => `
+                <div class="p-4 rounded-xl border ${idx === 0 ? 'bg-emeraldEco-soft border-emeraldEco' : 'bg-smoke border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg ${idx === 0 ? 'bg-emeraldEco text-white' : 'bg-navyInst text-white'} font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                            #${idx + 1}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-extrabold text-navyInst text-sm sm:text-base">${p.direccion}</h3>
+                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${idx === 0 ? 'bg-emeraldEco text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+                                    ${p.estado}
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                Material: <strong>${p.material}</strong> · Peso estimado: <strong>${p.peso} kg</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="completarParada(${p.id})"
+                        class="min-h-[42px] px-3.5 py-2 rounded-xl bg-white hover:bg-emeraldEco hover:text-white text-navyInst border border-slate-300 font-bold text-xs shrink-0 transition-all">
+                        ✓ Marcar Recogido
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function actualizarBarraCarga(nuevoPeso) {
+            cargaActualKg = Math.min(capacidadMaximaKg, cargaActualKg + nuevoPeso);
+            const porcentaje = Math.round((cargaActualKg / capacidadMaximaKg) * 100);
+            const libre = capacidadMaximaKg - cargaActualKg;
+
+            document.getElementById('truck-load-text').textContent = `${cargaActualKg} / ${capacidadMaximaKg} kg (${porcentaje}%)`;
+            document.getElementById('truck-load-bar').style.width = `${porcentaje}%`;
+            document.getElementById('truck-free-kg').textContent = `${libre} kg`;
+        }
+
+        function completarParada(id) {
+            const parada = paradasRuta.find(p => p.id === id);
+            if (!parada) return;
+            actualizarBarraCarga(parada.peso);
+            paradasRuta = paradasRuta.filter(p => p.id !== id);
+            if (paradasRuta.length > 0) paradasRuta[0].estado = "En curso";
+            renderParadasRuta();
+            showToast(`Parada completada (+${parada.peso} kg sumados a la tolva).`);
+        }
+
+        function recalcularOrdenPorCarga() {
+            // Ordena descendentemente por peso estimado para optimizar centro de gravedad y capacidad
+            paradasRuta.sort((a, b) => b.peso - a.peso);
+            if (paradasRuta.length > 0) paradasRuta[0].estado = "En curso (Prioridad Carga)";
+            renderParadasRuta();
+            showToast("Ruta reordenada automáticamente según carga estimada.");
+        }
+
+        function activarVozTransportista() {
+            const label = document.getElementById('label-voz-transportista');
+            label.textContent = "Escuchando comando de voz...";
+            setTimeout(() => {
+                label.textContent = "Presionar para Dictar Recojo";
+                procesarComandoVozTransportista("35 kilos de cartón limpio en Jirón Los Pinos 420");
+            }, 1100);
+        }
+
+        function procesarComandoVozTransportista(frase) {
+            const parserBox = document.getElementById('ia-voice-parser-box');
+            parserBox.classList.remove('hidden');
+            document.getElementById('ia-voice-raw').textContent = `"${frase}"`;
+
+            // Extracción inteligente de palabras clave
+            const pesoMatch = frase.match(/(\d+)\s*(kilos|kg)/i);
+            const peso = pesoMatch ? parseInt(pesoMatch[1], 10) : 25;
+
+            let material = "Cartón y Papel";
+            if (frase.toLowerCase().includes("plástico") || frase.toLowerCase().includes("pet")) material = "Plástico PET";
+            if (frase.toLowerCase().includes("vidrio")) material = "Vidrio";
+            if (frase.toLowerCase().includes("metal") || frase.toLowerCase().includes("lata")) material = "Metales";
+
+            let direccion = "Jirón Los Pinos 420";
+            const enIndex = frase.toLowerCase().indexOf(" en ");
+            if (enIndex !== -1) {
+                direccion = frase.substring(enIndex + 4).trim();
+            }
+
+            // Autocompletar campos del formulario
+            document.getElementById('tr-direccion').value = direccion;
+            document.getElementById('tr-material').value = material;
+            document.getElementById('tr-peso').value = peso;
+            document.getElementById('tr-estado').value = "Limpio y bien segregado";
+
+            document.getElementById('ia-voice-tags').innerHTML = `
+                <span class="px-2.5 py-1 rounded-md bg-white border border-emeraldEco/40 text-xs font-bold text-navyInst">📍 ${direccion}</span>
+                <span class="px-2.5 py-1 rounded-md bg-white border border-emeraldEco/40 text-xs font-bold text-navyInst">📦 ${material}</span>
+                <span class="px-2.5 py-1 rounded-md bg-white border border-emeraldEco/40 text-xs font-bold text-navyInst">⚖️ ${peso} kg</span>
+                <span class="px-2.5 py-1 rounded-md bg-white border border-emeraldEco/40 text-xs font-bold text-emeraldEco-dark">✅ Segregación Limpia</span>
+            `;
+            showToast("IA: Formulario rellenado automáticamente desde tu voz.");
+        }
+
+        function guardarRecojoTransportista(e) {
+            e.preventDefault();
+            const peso = parseInt(document.getElementById('tr-peso').value, 10) || 0;
+            const dir = document.getElementById('tr-direccion').value;
+            actualizarBarraCarga(peso);
+            showToast(`Recojo en ${dir} (${peso} kg) registrado en el sistema central.`);
+            document.getElementById('tr-direccion').value = "";
+            document.getElementById('tr-peso').value = "";
+        }
+
+        function activarProtocoloAveria() {
+            const panel = document.getElementById('panel-reasignacion-averia');
+            const badge = document.getElementById('unidad-status-badge');
+            panel.classList.remove('hidden');
+            badge.textContent = "⚠️ Avería Reportada · Paradas Reasignadas";
+            badge.classList.remove('bg-emeraldEco-light', 'text-emeraldEco-dark');
+            badge.classList.add('bg-red-100', 'text-red-800');
+            showToast("Contingencia activada: Paradas pendientes reasignadas a Unidades #04 y #07.");
+        }
+
+        // Inicializar lista de paradas al cargar
+        renderParadasRuta();
+
+        // =========================================================================
+        // 4. LÓGICA PANTALLA 3: ADMINISTRADORES DE PUNTOS DE ACOPIO (CHATBOT IA)
+        // =========================================================================
+        let ultimoReporteGenerado = "";
+
+        const plantillasReportes = {
+            semanal: {
+                titulo: "Resumen Ejecutivo Semanal · Ciclo Urbano",
+                chatTexto: "He generado el <strong>Resumen Ejecutivo Semanal</strong> consolidando las 342 entregas vecinales. Se recuperaron <strong>4.65 toneladas</strong> con un índice de pureza del 91.5%. El punto Parque Reducto requiere evacuación prioritaria hoy.",
+                documento: `MUNICIPALIDAD DISTRITAL - PROGRAMA CICLO URBANO
+INFORME EJECUTIVO SEMANAL DE OPERACIONES
+Fecha de emisión: ${new Date().toLocaleDateString('es-PE')}
+------------------------------------------------------------
+1. RESUMEN DE VOLUMEN RECUPERADO:
+   - Cartón y Papel: 2,140 kg (46.0%)
+   - Plástico PET-1: 1,380 kg (29.7%)
+   - Vidrio: 690 kg (14.8%)
+   - Metales / Latas: 440 kg (9.5%)
+   TOTAL SEMANAL: 4,650 kg (4.65 Toneladas)
+
+2. INDICADORES DE EFICIENCIA OPERATIVA:
+   - Recojos domiciliarios completados: 342 hogares
+   - Índice de segregación limpia en fuente: 91.5%
+   - Incidencias en ruta resueltas: 100% (1 reasignación automática)
+
+3. ACCIÓN RECOMENDADA:
+   - Despachar camión madrina al Centro de Acopio Parque Reducto (88% capacidad).`
+            },
+            mensual: {
+                titulo: "Reporte Oficial Mensual para Autoridades Ambientales",
+                chatTexto: "Listo. He redactado el <strong>Reporte Oficial de Rendición de Cuentas Mensual</strong> alineado a los indicadores municipales de valorización de residuos sólidos (18.4 Toneladas). Puedes previsualizarlo o descargarlo ahora.",
+                documento: `REPORTE OFICIAL DE RENDICIÓN DE CUENTAS - CICLO URBANO
+GESTIÓN INTEGRAL DE RESIDUOS SÓLIDOS APROVECHABLES
+Periodo: Últimos 30 días | Estado: Auditado y Centralizado
+------------------------------------------------------------
+I. IMPACTO AMBIENTAL Y VALORIZACIÓN:
+   - Total de residuos desviados de relleno sanitario: 18,420 kg
+   - Reducción estimada de huella de carbono: 24.8 Ton CO2eq
+   - Participación vecinal activa: 1,480 viviendas empadronadas
+
+II. BALANCE POR CENTRO DE ACOPIO:
+   1. Acopio Central Parque Reducto: 6,850 kg (88% ocupación)
+   2. Eco-Estación Av. Benavides: 4,920 kg (67% ocupación)
+   3. Punto Vecinal Ovalo Gutiérrez: 3,610 kg (54% ocupación)
+   4. Punto Vecinal Malecón Cisneros: 3,040 kg (42% ocupación)
+
+III. CERTIFICACIÓN DE TRAZABILIDAD:
+   - 100% de cargas registradas con pesaje digital y geolocalización.`
+            },
+            alertas: {
+                titulo: "Diagnóstico de Puntos Críticos Hoy",
+                chatTexto: "Detecté <strong>1 alerta preventiva</strong>: el <strong>Centro de Acopio Parque Reducto</strong> está al <strong>88% de su capacidad</strong> (5,210 kg acumulados). Los otros 11 puntos operan en rango verde óptimo (42% - 67%).",
+                documento: `BOLETÍN DE ALERTA OPERATIVA - CENTROS DE ACOPIO
+------------------------------------------------------------
+ESTADO CRÍTICO DETECTADO:
+- Sede: Centro de Acopio Central · Parque Reducto
+- Ocupación actual: 88% (5,210 kg / 5,900 kg máx.)
+- Material predominante: Cartón corrugado (2,450 kg)
+- Acción sugerida: Programar retiro de compactadora antes de las 17:00 hrs.`
+            }
+        };
+
+        function agregarMensajeChat(emisor, htmlContenido, incluirBotonReporte = false) {
+            const chatBox = document.getElementById('chatbot-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = emisor === 'user' ? 'flex justify-end' : 'flex items-start gap-2.5';
+
+            if (emisor === 'user') {
+                wrapper.innerHTML = `
+                    <div class="bg-navyInst text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm max-w-[85%] shadow-sm">
+                        ${htmlContenido}
+                    </div>
+                `;
+            } else {
+                const btnReporte = incluirBotonReporte ? `
+                    <div class="pt-2">
+                        <button type="button" onclick="abrirModalReporte()"
+                            class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-emeraldEco hover:bg-emeraldEco-dark text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Ver y Descargar Reporte Oficial</span>
+                        </button>
+                    </div>
+                ` : '';
+
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-navyInst text-emeraldEco flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 text-sm text-navyInst shadow-sm space-y-2 max-w-[88%]">
+                        <p class="leading-relaxed">${htmlContenido}</p>
+                        ${btnReporte}
+                    </div>
+                `;
+            }
+
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function generarReporteRapidoIA(tipo) {
+            const data = plantillasReportes[tipo] || plantillasReportes.mensual;
+            ultimoReporteGenerado = data.documento;
+            agregarMensajeChat('user', `Solicito: ${data.titulo}`);
+            setTimeout(() => {
+                agregarMensajeChat('bot', data.chatTexto, true);
+            }, 350);
+        }
+
+        function enviarConsultaChatbot(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatbot-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            agregarMensajeChat('user', query);
+            input.value = "";
+
+            const qLower = query.toLowerCase();
+            setTimeout(() => {
+                if (qLower.includes('alerta') || qLower.includes('crítico') || qLower.includes('capacidad')) {
+                    const data = plantillasReportes.alertas;
+                    ultimoReporteGenerado = data.documento;
+                    agregarMensajeChat('bot', data.chatTexto, true);
+                } else if (qLower.includes('semanal')) {
+                    const data = plantillasReportes.semanal;
+                    ultimoReporteGenerado = data.documento;
+                    agregarMensajeChat('bot', data.chatTexto, true);
+                } else {
+                    const data = plantillasReportes.mensual;
+                    ultimoReporteGenerado = data.documento;
+                    agregarMensajeChat('bot', `He sintetizado los indicadores solicitados sobre "<strong>${query}</strong>" con datos auditados de todos los puntos vecinales (18.4 Ton totales).`, true);
+                }
+            }, 400);
+        }
+
+        function abrirModalReporte() {
+            if (!ultimoReporteGenerado) {
+                ultimoReporteGenerado = plantillasReportes.mensual.documento;
+            }
+            document.getElementById('contenido-reporte-modal').textContent = ultimoReporteGenerado;
+            document.getElementById('modal-reporte-oficial').classList.remove('hidden');
+        }
+
+        function cerrarModalReporte() {
+            document.getElementById('modal-reporte-oficial').classList.add('hidden');
+        }
+
+        function copiarReporteAlPortapapeles() {
+            const textarea = document.createElement('textarea');
+            textarea.value = ultimoReporteGenerado;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("Reporte oficial copiado al portapapeles.");
+        }
+
+        function descargarReporteTXT() {
+            const blob = new Blob([ultimoReporteGenerado], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Reporte_CicloUrbano_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Descargando reporte oficial para rendición de cuentas...");
+        }
+    </script>
+</body>
+</html>
